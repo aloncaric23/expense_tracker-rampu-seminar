@@ -9,9 +9,10 @@ final class ExpenseDatabaseService {
     try {
       return await openDatabase(
         'expense_tracker.db',
-        version: 1,
+        version: 2,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: _createSchema,
+        onUpgrade: _upgradeSchema,
       );
     } on Object {
       _database = null;
@@ -28,8 +29,54 @@ final class ExpenseDatabaseService {
         UNIQUE (id, type)
       )
     ''');
+    await _createTransactionsTable(db, 'transactions');
+    await _createTransactionsIndex(db);
     await db.execute('''
-      CREATE TABLE transactions (
+      INSERT INTO categories (id, name, type) VALUES
+        (1, 'Namirnice', 'expense'),
+        (2, 'Plaća', 'income'),
+        (3, 'Prijevoz', 'expense'),
+        (4, 'Stanovanje', 'expense'),
+        (5, 'Honorari', 'income'),
+        (6, 'Pretplate', 'expense')
+    ''');
+  }
+
+  Future<void> _upgradeSchema(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) async {
+    if (oldVersion < 2) {
+      await _migrateTransactionsToVersion2(db);
+    }
+  }
+
+  Future<void> _migrateTransactionsToVersion2(Database db) async {
+    // Both versions of the original schema were stored as version 1.
+    final columns = (await db.rawQuery('PRAGMA table_info(transactions)'))
+        .map((column) => column['name'])
+        .toSet();
+    if (columns.containsAll({'amount_cents', 'description'})) return;
+    if (!columns.containsAll({'amount_in_cents', 'note'})) {
+      throw StateError('Unrecognized version 1 transactions table.');
+    }
+
+    await _createTransactionsTable(db, 'transactions_v2');
+    await db.execute('''
+      INSERT INTO transactions_v2
+        (id, type, amount_cents, date, category_id, description)
+      SELECT id, type, amount_in_cents, date, category_id, note
+      FROM transactions
+    ''');
+    await db.execute('DROP TABLE transactions');
+    await db.execute('ALTER TABLE transactions_v2 RENAME TO transactions');
+    await _createTransactionsIndex(db);
+  }
+
+  Future<void> _createTransactionsTable(Database db, String tableName) {
+    return db.execute('''
+      CREATE TABLE $tableName (
         id INTEGER PRIMARY KEY,
         type TEXT NOT NULL CHECK (type IN ('income', 'expense')),
         amount_cents INTEGER NOT NULL
@@ -40,18 +87,12 @@ final class ExpenseDatabaseService {
         FOREIGN KEY (category_id, type) REFERENCES categories (id, type)
       )
     ''');
-    await db.execute(
+  }
+
+  Future<void> _createTransactionsIndex(Database db) {
+    return db.execute(
       'CREATE INDEX transactions_date_idx ON transactions (date)',
     );
-    await db.execute('''
-      INSERT INTO categories (id, name, type) VALUES
-        (1, 'Namirnice', 'expense'),
-        (2, 'Plaća', 'income'),
-        (3, 'Prijevoz', 'expense'),
-        (4, 'Stanovanje', 'expense'),
-        (5, 'Honorari', 'income'),
-        (6, 'Pretplate', 'expense')
-    ''');
   }
 
   Future<List<Map<String, Object?>>> fetchCategories({String? type}) async {
