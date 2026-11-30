@@ -16,14 +16,16 @@ class TransactionFormScreen extends StatefulWidget {
 
 class _TransactionFormScreenState extends State<TransactionFormScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _amount = TextEditingController();
-  final _description = TextEditingController();
+  late final TextEditingController _amount;
+  late final TextEditingController _description;
   late final TransactionFormViewModel _viewModel;
 
   @override
   void initState() {
     super.initState();
     _viewModel = widget.createViewModel();
+    _amount = TextEditingController(text: _viewModel.initialAmount);
+    _description = TextEditingController(text: _viewModel.initialDescription);
   }
 
   @override
@@ -63,7 +65,11 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
       builder: (context, _) => PopScope(
         canPop: !_viewModel.isSaving,
         child: Scaffold(
-          appBar: AppBar(title: const Text('Nova transakcija')),
+          appBar: AppBar(
+            title: Text(
+              _viewModel.isEditing ? 'Uredi transakciju' : 'Nova transakcija',
+            ),
+          ),
           body: SafeArea(
             child: FutureBuilder<List<data.Category>>(
               future: _viewModel.categories,
@@ -155,6 +161,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                 DropdownMenuFormField<data.Category>(
                   key: ValueKey(_viewModel.type),
                   label: const Text('Kategorija'),
+                  initialSelection: _viewModel.selectedCategory(categories),
                   expandedInsets: EdgeInsets.zero,
                   enabled: !isSaving,
                   selectOnly: true,
@@ -222,6 +229,12 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                 FilledButton(
                   onPressed: isSaving ? null : _save,
                   child: Text(isSaving ? 'Spremanje…' : 'Spremi'),
+                ),
+                TextButton(
+                  onPressed: isSaving
+                      ? null
+                      : () => Navigator.pop(context, false),
+                  child: const Text('Odustani'),
                 ),
               ],
             ),

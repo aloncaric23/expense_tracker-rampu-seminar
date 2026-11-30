@@ -12,6 +12,7 @@ class BalanceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final balance = summary.balanceInCents;
     return Card(
       margin: EdgeInsets.zero,
       elevation: 0,
@@ -23,14 +24,14 @@ class BalanceCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Ukupni saldo',
+              balance < 0 ? 'Negativan saldo' : 'Ukupni saldo',
               style: theme.textTheme.titleMedium?.copyWith(
                 color: colors.primaryContainer,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              formatEuroAmount(summary.balanceInCents),
+              formatEuroAmount(balance),
               style: theme.textTheme.headlineLarge?.copyWith(
                 color: colors.primaryContainer,
                 fontWeight: FontWeight.w700,

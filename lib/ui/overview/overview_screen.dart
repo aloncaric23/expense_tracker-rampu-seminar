@@ -6,24 +6,15 @@ import 'widgets/recent_transactions.dart';
 
 class OverviewScreen extends StatelessWidget {
   const OverviewScreen({
-    required this.title,
     required this.viewModel,
-    required this.onAddTransaction,
+    required this.onOpenTransactions,
+    required this.onOpenDetails,
     super.key,
   });
 
-  final String title;
   final OverviewViewModel viewModel;
-  final Future<bool?> Function(BuildContext context) onAddTransaction;
-
-  Future<void> _addTransaction(BuildContext context) async {
-    final saved = await onAddTransaction(context);
-    if (saved == true && context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Transakcija je dodana.')));
-    }
-  }
+  final VoidCallback onOpenTransactions;
+  final ValueChanged<OverviewTransaction> onOpenDetails;
 
   @override
   Widget build(BuildContext context) {
@@ -35,43 +26,34 @@ class OverviewScreen extends StatelessWidget {
           final data = snapshot.connectionState == ConnectionState.done
               ? snapshot.data
               : null;
-          return Scaffold(
-            appBar: AppBar(title: Text(title), centerTitle: false),
-            body: SafeArea(
-              top: false,
-              child: switch (snapshot.connectionState) {
-                ConnectionState.done when snapshot.hasError => Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text('Pregled nije moguće učitati.'),
-                        const SizedBox(height: 8),
-                        OutlinedButton(
-                          onPressed: viewModel.reload,
-                          child: const Text('Pokušaj ponovno'),
-                        ),
-                      ],
+          return switch (snapshot.connectionState) {
+            ConnectionState.done when snapshot.hasError => Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('Pregled nije moguće učitati.'),
+                    const SizedBox(height: 8),
+                    OutlinedButton(
+                      onPressed: viewModel.reload,
+                      child: const Text('Pokušaj ponovno'),
                     ),
-                  ),
+                  ],
                 ),
-                ConnectionState.done when data != null => _OverviewContent(
-                  data: data,
-                ),
-                _ => const Center(
-                  child: CircularProgressIndicator(
-                    semanticsLabel: 'Učitavanje pregleda',
-                  ),
-                ),
-              },
+              ),
             ),
-            floatingActionButton: FloatingActionButton.extended(
-              onPressed: () => _addTransaction(context),
-              icon: const Icon(Icons.add),
-              label: const Text('Dodaj transakciju'),
+            ConnectionState.done when data != null => _OverviewContent(
+              data: data,
+              onOpenTransactions: onOpenTransactions,
+              onOpenDetails: onOpenDetails,
             ),
-          );
+            _ => const Center(
+              child: CircularProgressIndicator(
+                semanticsLabel: 'Učitavanje pregleda',
+              ),
+            ),
+          };
         },
       ),
     );
@@ -79,15 +61,25 @@ class OverviewScreen extends StatelessWidget {
 }
 
 class _OverviewContent extends StatelessWidget {
-  const _OverviewContent({required this.data});
+  const _OverviewContent({
+    required this.data,
+    required this.onOpenTransactions,
+    required this.onOpenDetails,
+  });
 
   final OverviewData data;
+  final VoidCallback onOpenTransactions;
+  final ValueChanged<OverviewTransaction> onOpenDetails;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final balance = BalanceCard(summary: data.summary);
-    final transactions = RecentTransactions(transactions: data.recent);
+    final transactions = RecentTransactions(
+      transactions: data.recent,
+      onViewAll: onOpenTransactions,
+      onOpenDetails: onOpenDetails,
+    );
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 96),
       child: Center(

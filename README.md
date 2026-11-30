@@ -66,7 +66,7 @@ Potvrđena uporaba AI alata odnosi se na razvojni proces. Uporaba drugih AI inte
 Kronološki zapis korisničkih upita za ExpenseTracker. Tekst upita prikazan je u izvornom obliku, uključujući naknadna pitanja, ponovljene zahtjeve i upute za commit.
 
 <details>
-<summary>01–13 · Okruženje, zahtjevi i arhitektura</summary>
+<summary>01–18 · Okruženje, zahtjevi i arhitektura</summary>
 
 **01 · Provjera Flutter razvojnog okruženja**
 
@@ -281,44 +281,7 @@ Nakon implementacije:
    provjeren ako aplikacija nije pokrenuta.
 ```
 
-**07 · Ponovljeni zahtjev za implementaciju Dashboarda**
-
-```text
-Implementiraj Dashboard ekran aplikacije
-ExpenseTracker koristeći Flutter i Dart.
-
-Poštuj:
-- Postojeću strukturu projekta.
-- Odabranu MVVM arhitekturu.
-- Aktivna Agent Rules pravila.
-- Dostupne službene Flutter Agent Skills.
-- Material 3 smjernice.
-
-Dashboard treba sadržavati:
-- Trenutačni saldo.
-- Ukupne prihode.
-- Ukupne rashode.
-- Popis posljednjih pet transakcija.
-- Gumb za dodavanje nove transakcije.
-
-Za sada koristi privremene testne podatke.
-
-Poslovnu logiku nemoj smještati izravno
-u Flutter widgete.
-
-Izradi manje komponente koje se mogu
-ponovno koristiti.
-
-Nakon implementacije:
-1. Prikaži promijenjene datoteke.
-2. Objasni strukturu widgeta.
-3. Pokreni statičku analizu.
-4. Navedi eventualne probleme.
-5. Nemoj tvrditi da je vizualni prikaz
-   provjeren ako aplikacija nije pokrenuta.
-```
-
-**08 · Dodavanje transakcije u SQLite**
+**07 · Dodavanje transakcije u SQLite**
 
 ```text
 Implementiraj funkcionalnost dodavanja
@@ -367,40 +330,198 @@ Nemoj implementirati druge funkcionalnosti
 koje nisu dio ovog zadatka.
 ```
 
-
-**09 · Predložak upita za novu funkcionalnost**
+**08 · Pregled svih transakcija**
 
 ```text
-Implementiraj sljedeću funkcionalnost
-u postojećem Flutter projektu:
+Implementiraj funkcionalnost pregleda svih transakcija
+u postojećoj Flutter aplikaciji ExpenseTracker.
 
-[FUNKCIONALNOST]
+FUNKCIONALNI ZAHTJEVI:
 
-Zahtjevi:
-[PRECIZNI KRITERIJI PRIHVAĆANJA]
+1. Kreiraj ekran TransactionListScreen koji
+   prikazuje sve spremljene transakcije.
 
-Prije implementacije:
-- Analiziraj postojeći kod.
-- Identificiraj komponente koje treba izmijeniti.
-- Provjeri odgovarajuću dokumentaciju.
-- Provjeri postojeće testove.
+2. Transakcije moraju biti sortirane prema datumu,
+   od najnovije prema najstarijoj.
 
-Tijekom implementacije:
-- Poštuj arhitekturu projekta.
-- Nemoj mijenjati nepovezane datoteke.
-- Nemoj nepotrebno dodavati nove pakete.
-- Očuvaj postojeće funkcionalnosti.
+3. Svaka transakcija mora prikazivati:
+   - Naziv ili opis transakcije.
+   - Iznos u eurima.
+   - Vrstu transakcije (prihod ili rashod).
+   - Kategoriju.
+   - Datum transakcije.
 
-Nakon implementacije:
-- Pokreni flutter analyze.
-- Pokreni relevantne testove.
-- Objasni izmjene.
-- Prikaži rezultate provjere.
-- Navedi preostale probleme.
+4. Prihodi moraju biti prikazani zelenom, a
+   rashodi crvenom bojom, uz oznaku + ili -.
+
+5. Ako nema transakcija, prikaži poruku:
+   "Nema evidentiranih transakcija."
+
+6. Korisnik mora moći otvoriti detalje
+   pojedine transakcije pritiskom na nju.
+
+7. Popis se mora automatski ažurirati nakon
+   dodavanja, uređivanja ili brisanja transakcije.
+
+8. Podaci se moraju dohvaćati iz postojeće
+   SQLite baze putem Repository sloja.
+
+TEHNIČKI ZAHTJEVI:
+
+- Poštuj postojeću MVVM arhitekturu.
+- Koristi ListView.builder za prikaz popisa.
+- Poslovnu logiku smjesti u ViewModel.
+- Nemoj izravno pristupati bazi iz widgeta.
+- Koristi postojeći Transaction model.
+- Nemoj dodavati nove pakete ako nisu potrebni.
+
+KRITERIJI PRIHVAĆANJA:
+
+- Sve spremljene transakcije su prikazane.
+- Transakcije su ispravno sortirane.
+- Prihodi i rashodi jasno se razlikuju.
+- Prazno stanje ispravno se prikazuje.
+- Promjene u bazi vidljive su na ekranu.
+- Postojeće funkcionalnosti nastavljaju raditi.
+
+Nakon implementacije pokreni flutter analyze
+i relevantne testove te prikaži rezultate.
 ```
 
 
-**10 · Strategija i implementacija automatiziranih testova**
+**09 · Uređivanje transakcija**
+
+```text
+Implementiraj funkcionalnost uređivanja postojećih
+transakcija u ExpenseTracker aplikaciji.
+
+FUNKCIONALNI ZAHTJEVI:
+
+1. Korisnik mora moći odabrati postojeću
+   transakciju iz popisa transakcija.
+
+2. Odabirom opcije "Uredi" mora se otvoriti
+   obrazac za uređivanje transakcije.
+
+3. Obrazac mora biti unaprijed popunjen
+   postojećim vrijednostima:
+   - Vrsta transakcije.
+   - Iznos.
+   - Kategorija.
+   - Datum.
+   - Opis.
+
+4. Korisnik mora moći promijeniti sve
+   navedene podatke.
+
+5. Implementiraj validaciju:
+   - Iznos mora biti veći od nule.
+   - Kategorija je obavezna.
+   - Datum mora biti valjan.
+   - Vrsta transakcije mora biti odabrana.
+
+6. Pritiskom na "Spremi" izmjene se moraju
+   zapisati u SQLite bazu.
+
+7. Uređivanje mora ažurirati postojeći zapis,
+   a ne stvarati novu transakciju.
+
+8. Nakon spremanja korisnik se vraća
+   na popis transakcija.
+
+9. Popis i Dashboard moraju prikazivati
+   ažurirane vrijednosti.
+
+10. Ako korisnik odustane od uređivanja,
+    postojeća transakcija mora ostati nepromijenjena.
+
+TEHNIČKI ZAHTJEVI:
+
+- Koristi postojeći Transaction model.
+- Iskoristi postojeći obrazac za dodavanje
+  transakcije ako je moguće.
+- Implementiraj update operaciju u Repositoryju.
+- Koristi postojeći ViewModel.
+- Sačuvaj ID transakcije.
+- Nemoj duplicirati poslovnu logiku.
+
+KRITERIJI PRIHVAĆANJA:
+
+- Obrazac prikazuje postojeće vrijednosti.
+- Sve dopuštene vrijednosti moguće je urediti.
+- Neispravan unos ne može se spremiti.
+- SQLite zapis se ispravno ažurira.
+- Ne nastaje duplicirana transakcija.
+- Dashboard prikazuje novi saldo.
+- Odustajanje ne mijenja podatke.
+
+Nakon implementacije pokreni flutter analyze
+i relevantne testove te prikaži rezultate.
+```
+
+
+**10 · Brisanje transakcija**
+
+```text
+Implementiraj funkcionalnost brisanja transakcija
+u postojećoj ExpenseTracker aplikaciji.
+
+FUNKCIONALNI ZAHTJEVI:
+
+1. Svaka transakcija na popisu mora imati
+   dostupnu opciju "Obriši".
+
+2. Odabirom opcije mora se otvoriti
+   dijaloški prozor za potvrdu brisanja.
+
+3. Dijaloški prozor mora prikazivati:
+   - Poruku "Želite li obrisati transakciju?"
+   - Gumb "Odustani".
+   - Gumb "Obriši".
+
+4. Ako korisnik odabere "Odustani",
+   transakcija ostaje nepromijenjena.
+
+5. Ako korisnik potvrdi brisanje,
+   transakcija se trajno briše iz SQLite baze.
+
+6. Nakon brisanja popis se mora automatski
+   ažurirati.
+
+7. Dashboard mora ponovno izračunati
+   ukupne prihode, rashode i saldo.
+
+8. Ako brisanje ne uspije, prikaži razumljivu
+   poruku o pogrešci i zadrži transakciju
+   u prikazu dok se stanje ne uskladi s bazom.
+
+9. Brisanje jedne transakcije ne smije utjecati
+   na ostale transakcije.
+
+TEHNIČKI ZAHTJEVI:
+
+- Koristi ID transakcije za brisanje.
+- Implementiraj delete metodu u Repositoryju.
+- Koristi postojeći ViewModel.
+- Za potvrdu koristi AlertDialog.
+- Ne pristupaj SQLite bazi iz widgeta.
+
+KRITERIJI PRIHVAĆANJA:
+
+- Potvrda je obavezna prije brisanja.
+- Odustajanje ne mijenja podatke.
+- Potvrđeno brisanje uklanja ispravan zapis.
+- Dashboard se automatski ažurira.
+- Ostale transakcije ostaju nepromijenjene.
+- Pogreške su odgovarajuće obrađene.
+
+Nakon implementacije pokreni flutter analyze
+i relevantne testove te prikaži rezultate.
+```
+
+
+
+**11 · Strategija i implementacija automatiziranih testova**
 
 ```text
 Djeluj kao Flutter QA engineer.
@@ -440,7 +561,7 @@ Nemoj mijenjati poslovne zahtjeve kako bi
 testovi bili uspješni.
 ```
 
-**11 · Izrada hrvatskog README-a**
+**12 · Izrada hrvatskog README-a**
 
 ```text
 Analiziraj postojeći ExpenseTracker Flutter projekt.
@@ -475,7 +596,7 @@ jasno ga označi kao nepotvrđen.
 ```
 
 
-**12 · GitHub Actions CI**
+**13 · GitHub Actions CI**
 
 ```text
 Djeluj kao Flutter DevOps developer.
@@ -516,7 +637,7 @@ na Google Play.
 ```
 
 
-**13 · Dokumentiranje razvoja**
+**14 · Dokumentiranje razvoja**
 
 ```text
 dokumentiraj sada sve sto smo radili, napravi ovakvu strukturu docs/
@@ -530,5 +651,272 @@ dokumentiraj sada sve sto smo radili, napravi ovakvu strukturu docs/
     ├── 07-delivery.md
     ├── prompts/
     └── screenshots/
+```
+
+
+
+
+**15 · Financijska logika Dashboarda**
+
+```text
+Implementiraj potpunu logiku financijskog
+Dashboarda u ExpenseTracker aplikaciji.
+
+FUNKCIONALNI ZAHTJEVI:
+
+1. Dashboard mora prikazivati:
+   - Ukupne prihode.
+   - Ukupne rashode.
+   - Trenutačni saldo.
+   - Posljednjih pet transakcija.
+
+2. Ukupni prihodi predstavljaju zbroj
+   svih transakcija tipa prihod.
+
+3. Ukupni rashodi predstavljaju zbroj
+   svih transakcija tipa rashod.
+
+4. Saldo se izračunava formulom:
+   saldo = ukupni prihodi - ukupni rashodi.
+
+5. Svi iznosi prikazuju se u eurima
+   s dvije decimalne znamenke.
+
+6. Izračuni moraju koristiti prikaz novca
+   koji izbjegava floating-point pogreške,
+   primjerice cjelobrojne iznose u centima.
+
+7. Dashboard se mora ažurirati nakon
+   dodavanja, uređivanja ili brisanja.
+
+8. Posljednjih pet transakcija prikazuje
+   se prema datumu, od najnovije.
+
+9. Ako ne postoje transakcije, svi ukupni
+   iznosi moraju biti 0,00 €.
+
+10. Negativan saldo mora biti jasno označen.
+
+11. Podaci moraju biti ispravni i nakon
+    ponovnog pokretanja aplikacije.
+
+TEHNIČKI ZAHTJEVI:
+
+- Poslovnu logiku smjesti u ViewModel ili
+  odgovarajući testabilni sloj.
+- Podatke dohvaćaj kroz Repository.
+- Nemoj računati saldo u build metodi.
+- Ne dupliciraj logiku izračuna na
+  različitim ekranima.
+- Koristi postojeću MVVM arhitekturu.
+
+KRITERIJI PRIHVAĆANJA:
+
+- Izračun prihoda je ispravan.
+- Izračun rashoda je ispravan.
+- Saldo je ispravno izračunat.
+- Iznosi su pravilno formatirani.
+- Dashboard se ažurira nakon svake izmjene.
+- Podaci ostaju dostupni nakon restartanja.
+
+Dodaj unit testove za izračune.
+
+Nakon implementacije pokreni flutter analyze
+i flutter test te prikaži rezultate.
+```
+
+
+**16 · Financijska statistika**
+
+```text
+Implementiraj ekran financijske statistike
+u ExpenseTracker aplikaciji.
+
+FUNKCIONALNI ZAHTJEVI:
+
+1. Kreiraj StatisticsScreen.
+
+2. Prikaži ukupne prihode i rashode
+   za odabrano vremensko razdoblje.
+
+3. Omogući odabir razdoblja:
+   - Ovaj mjesec.
+   - Prošli mjesec.
+   - Ova godina.
+
+4. Prikaži kružni ili prstenasti grafikon
+   raspodjele rashoda po kategorijama.
+
+5. Prikaži stupčasti grafikon mjesečnih
+   prihoda i rashoda.
+
+6. Svaka kategorija mora imati prepoznatljivu
+   boju i oznaku.
+
+7. Prikaži iznose i postotke potrošnje
+   po kategorijama.
+
+8. Ako u odabranom razdoblju nema rashoda,
+   prikaži poruku:
+   "Nema podataka za prikaz statistike."
+
+9. Promjenom razdoblja grafikoni se moraju
+   automatski ažurirati.
+
+10. Statistika mora koristiti stvarne
+    transakcije iz SQLite baze.
+
+TEHNIČKI ZAHTJEVI:
+
+- Koristi postojeću MVVM arhitekturu.
+- Izračune i grupiranje podataka izdvoji
+  iz korisničkog sučelja.
+- Prije dodavanja paketa za grafikone provjeri
+  postojeće ovisnosti projekta.
+- Ako je novi paket potreban, objasni izbor
+  i provjeri njegovu kompatibilnost.
+- Osiguraj responzivan prikaz grafikona.
+- Nemoj koristiti fiksne testne podatke.
+
+KRITERIJI PRIHVAĆANJA:
+
+- Grafikoni prikazuju stvarne podatke.
+- Postotci po kategorijama točno su izračunati.
+- Mjesečni prihodi i rashodi su ispravni.
+- Promjena razdoblja ažurira statistiku.
+- Prazno stanje ispravno se prikazuje.
+- Grafikoni se pravilno prikazuju na emulatoru.
+
+Dodaj unit testove za statističke izračune.
+
+Nakon implementacije pokreni flutter analyze
+i relevantne testove te prikaži rezultate.
+```
+
+
+**17 · Lokalna SQLite pohrana**
+
+```text
+Provjeri i dovrši lokalnu pohranu podataka
+u ExpenseTracker aplikaciji.
+
+FUNKCIONALNI ZAHTJEVI:
+
+1. Sve transakcije moraju biti spremljene
+   u lokalnu SQLite bazu.
+
+2. Svaka transakcija mora imati jedinstveni ID.
+
+3. Moraju biti podržane CRUD operacije:
+   - Dodavanje.
+   - Dohvaćanje.
+   - Ažuriranje.
+   - Brisanje.
+
+4. Podaci moraju ostati spremljeni nakon
+   zatvaranja i ponovnog pokretanja aplikacije.
+
+5. Podaci se ne smiju duplicirati prilikom
+   učitavanja aplikacije.
+
+6. Početno stanje baze mora biti ispravno
+   i kada ne postoje transakcije.
+
+7. Pogreške pristupa bazi moraju biti obrađene.
+
+8. Baza mora podržavati spremanje svih
+   atributa postojećeg Transaction modela.
+
+9. Financijski iznosi moraju biti pohranjeni
+   u prikazu koji čuva točnost izračuna.
+
+10. Postojeći podaci ne smiju se izgubiti
+    prilikom uobičajenog ažuriranja aplikacije.
+
+TEHNIČKI ZAHTJEVI:
+
+- Koristi postojeći DatabaseService.
+- Koristi Repository za pristup podacima.
+- Ne otvaraj bazu izravno iz Flutter widgeta.
+- Provjeri postojeću shemu prije izmjena.
+- Ako mijenjaš shemu, osiguraj migraciju.
+- Nemoj brisati bazu radi inicijalizacije.
+- Nemoj duplicirati postojeći SQLite sloj.
+
+KRITERIJI PRIHVAĆANJA:
+
+- Sve CRUD operacije uspješno rade.
+- Podaci se čuvaju nakon restartanja.
+- Ne pojavljuju se duplicirani zapisi.
+- Prazna baza radi bez pogrešaka.
+- Pogreške su obrađene.
+- Postojeći zapisi ostaju sačuvani.
+
+Dodaj testove Repository sloja.
+
+Nakon implementacije pokreni flutter analyze
+i relevantne testove te prikaži rezultate.
+```
+
+
+**18 · Navigacija između glavnih ekrana**
+
+```text
+Implementiraj potpunu navigaciju između
+glavnih ekrana ExpenseTracker aplikacije.
+
+FUNKCIONALNI ZAHTJEVI:
+
+1. Aplikacija mora sadržavati navigaciju
+   između sljedećih ekrana:
+   - Dashboard.
+   - Transakcije.
+   - Statistika.
+
+2. Omogući dodavanje nove transakcije
+   putem jasno vidljivog gumba.
+
+3. Klikom na postojeću transakciju mora
+   biti moguće otvoriti njezine detalje
+   i pristupiti uređivanju.
+
+4. Nakon spremanja transakcije korisnik
+   se mora vratiti na odgovarajući ekran.
+
+5. Odustajanje od obrasca ne smije
+   promijeniti podatke.
+
+6. Android Back gumb mora se ispravno ponašati.
+
+7. Prilikom promjene glavnog ekrana
+   odabrana navigacijska stavka mora
+   biti vizualno označena.
+
+8. Navigacija ne smije duplicirati ekrane
+   na navigacijskom stogu bez potrebe.
+
+9. Nakon povratka s obrasca prikazani
+   financijski podaci moraju biti ažurni.
+
+TEHNIČKI ZAHTJEVI:
+
+- Koristi postojeću navigacijsku strukturu
+  ili službene Flutter navigacijske API-je.
+- Nemoj uvoditi dodatnu navigacijsku
+  biblioteku bez potrebe.
+- Poštuj postojeću arhitekturu projekta.
+- Koristi Material 3 komponente.
+
+KRITERIJI PRIHVAĆANJA:
+
+- Svi ekrani su dostupni.
+- Navigacija radi u oba smjera.
+- Back gumb radi očekivano.
+- Spremanje vraća korisnika na ispravan ekran.
+- Podaci se ažuriraju nakon povratka.
+- Navigacija ne uzrokuje pogreške.
+
+Nakon implementacije pokreni flutter analyze
+i relevantne testove te prikaži rezultate.
 ```
 </details>

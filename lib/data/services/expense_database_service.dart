@@ -1,24 +1,28 @@
 import 'package:sqflite/sqflite.dart';
 
 final class ExpenseDatabaseService {
+  ExpenseDatabaseService({this.databasePath = 'expense_tracker.db'});
+
+  final String databasePath;
   Future<Database>? _database;
 
-  Future<Database> _getDatabase() => _database ??= _openDatabase();
-
-  Future<Database> _openDatabase() async {
+  Future<Database> _getDatabase() async {
+    final opening = _database ??= _openDatabase();
     try {
-      return await openDatabase(
-        'expense_tracker.db',
-        version: 2,
-        onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
-        onCreate: _createSchema,
-        onUpgrade: _upgradeSchema,
-      );
-    } on Object {
-      _database = null;
+      return await opening;
+    } catch (_) {
+      if (identical(_database, opening)) _database = null;
       rethrow;
     }
   }
+
+  Future<Database> _openDatabase() async => openDatabase(
+    databasePath,
+    version: 3,
+    onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
+    onCreate: _createSchema,
+    onUpgrade: _upgradeSchema,
+  );
 
   Future<void> _createSchema(Database db, int version) async {
     await db.execute('''
@@ -47,37 +51,38 @@ final class ExpenseDatabaseService {
     int oldVersion,
     int newVersion,
   ) async {
-    if (oldVersion < 2) {
-      await _migrateTransactionsToVersion2(db);
-    }
-  }
-
-  Future<void> _migrateTransactionsToVersion2(Database db) async {
-    // Both versions of the original schema were stored as version 1.
+    // Both versions of the original transaction columns were stored as v1.
     final columns = (await db.rawQuery('PRAGMA table_info(transactions)'))
         .map((column) => column['name'])
         .toSet();
-    if (columns.containsAll({'amount_cents', 'description'})) return;
-    if (!columns.containsAll({'amount_in_cents', 'note'})) {
-      throw StateError('Unrecognized version 1 transactions table.');
-    }
+    final (amount, description) = switch (columns) {
+      _ when columns.containsAll({'amount_cents', 'description'}) => (
+        'amount_cents',
+        'description',
+      ),
+      _
+          when oldVersion == 1 &&
+              columns.containsAll({'amount_in_cents', 'note'}) =>
+        ('amount_in_cents', 'note'),
+      _ => throw const FormatException('Unrecognized transactions table.'),
+    };
 
-    await _createTransactionsTable(db, 'transactions_v2');
+    await _createTransactionsTable(db, 'transactions_v3');
     await db.execute('''
-      INSERT INTO transactions_v2
+      INSERT INTO transactions_v3
         (id, type, amount_cents, date, category_id, description)
-      SELECT id, type, amount_in_cents, date, category_id, note
+      SELECT id, type, $amount, date, category_id, $description
       FROM transactions
     ''');
     await db.execute('DROP TABLE transactions');
-    await db.execute('ALTER TABLE transactions_v2 RENAME TO transactions');
+    await db.execute('ALTER TABLE transactions_v3 RENAME TO transactions');
     await _createTransactionsIndex(db);
   }
 
   Future<void> _createTransactionsTable(Database db, String tableName) {
     return db.execute('''
       CREATE TABLE $tableName (
-        id INTEGER PRIMARY KEY,
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
         type TEXT NOT NULL CHECK (type IN ('income', 'expense')),
         amount_cents INTEGER NOT NULL
           CHECK (typeof(amount_cents) = 'integer' AND amount_cents > 0),
@@ -109,6 +114,7 @@ final class ExpenseDatabaseService {
     int? categoryId,
     String? start,
     String? end,
+    int? limit,
   }) async {
     final db = await _getDatabase();
     final conditions = [
@@ -123,6 +129,7 @@ final class ExpenseDatabaseService {
         if (start != null && end != null) ...[start, end],
       ],
       orderBy: 'date DESC, id DESC',
+      limit: limit,
     );
   }
 
@@ -159,6 +166,16 @@ final class ExpenseDatabaseService {
   Future<int> insertTransaction(Map<String, Object?> values) async {
     final db = await _getDatabase();
     return db.insert('transactions', values);
+  }
+
+  Future<int> updateTransaction(int id, Map<String, Object?> values) async {
+    final db = await _getDatabase();
+    return db.update('transactions', values, where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<int> deleteTransaction(int id) async {
+    final db = await _getDatabase();
+    return db.delete('transactions', where: 'id = ?', whereArgs: [id]);
   }
 
   Future<void> close() async {

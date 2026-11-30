@@ -70,6 +70,7 @@ final class DemoTransactionRepository implements TransactionRepository {
   @override
   Future<List<Transaction>> fetchTransactions({
     TransactionFilter filter = const TransactionFilter(),
+    int? limit,
   }) async {
     final matching = _transactions.where((transaction) {
       final categoryId = filter.categoryId;
@@ -80,7 +81,7 @@ final class DemoTransactionRepository implements TransactionRepository {
       final byDate = second.date.compareTo(first.date);
       return byDate == 0 ? second.id.compareTo(first.id) : byDate;
     });
-    return List.unmodifiable(matching);
+    return List.unmodifiable(limit == null ? matching : matching.take(limit));
   }
 
   @override
@@ -125,15 +126,7 @@ final class DemoTransactionRepository implements TransactionRepository {
     required int categoryId,
     String? description,
   }) async {
-    if (!_categories.any(
-      (category) => category.id == categoryId && category.type == type,
-    )) {
-      throw ArgumentError.value(
-        categoryId,
-        'categoryId',
-        'Invalid category for the transaction type',
-      );
-    }
+    _requireCategory(categoryId, type);
     final transaction = Transaction(
       id: _nextId,
       type: type,
@@ -150,19 +143,34 @@ final class DemoTransactionRepository implements TransactionRepository {
 
   @override
   Future<void> updateTransaction(Transaction transaction) async {
-    throw UnsupportedError(
-      'The dashboard demo only supports adding transactions.',
-    );
+    _requireCategory(transaction.categoryId, transaction.type);
+    final index = _transactions.indexWhere((item) => item.id == transaction.id);
+    if (index == -1) throw Exception('Transaction no longer exists.');
+    _transactions[index] = transaction;
+    _changes.add(null);
   }
 
   @override
   Future<void> deleteTransaction(int id) async {
-    throw UnsupportedError(
-      'The dashboard demo only supports adding transactions.',
-    );
+    final index = _transactions.indexWhere((item) => item.id == id);
+    if (index == -1) return;
+    _transactions.removeAt(index);
+    _changes.add(null);
   }
 
   Future<void> close() => _changes.close();
+
+  static void _requireCategory(int categoryId, TransactionType type) {
+    if (!_categories.any(
+      (category) => category.id == categoryId && category.type == type,
+    )) {
+      throw ArgumentError.value(
+        categoryId,
+        'categoryId',
+        'Invalid category for the transaction type',
+      );
+    }
+  }
 
   static bool _includesDate(TransactionDateRange? range, DateTime date) =>
       range == null ||

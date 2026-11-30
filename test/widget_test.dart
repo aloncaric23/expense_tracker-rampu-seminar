@@ -1,4 +1,5 @@
 import 'package:expense_tracker/app.dart';
+import 'package:expense_tracker/data/models/transaction_summary.dart';
 import 'package:expense_tracker/data/models/transaction_type.dart';
 import 'package:expense_tracker/data/repositories/demo_transaction_repository.dart';
 import 'package:expense_tracker/ui/core/finance_format.dart';
@@ -6,6 +7,8 @@ import 'package:expense_tracker/ui/overview/overview_screen.dart';
 import 'package:expense_tracker/ui/overview/widgets/recent_transactions.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'support/fake_transaction_repository.dart';
 
 void main() {
   testWidgets('shows totals and only the five most recent transactions', (
@@ -103,6 +106,28 @@ void main() {
       expect(find.text('Ukupni saldo'), findsOneWidget);
       expect(find.text('Dodaj transakciju'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'shows all zero values on an empty dashboard and labels a deficit',
+    (tester) async {
+      final repository = FakeTransactionRepository();
+      addTearDown(repository.close);
+      await tester.pumpWidget(ExpenseTrackerApp(repository: repository));
+      await tester.pumpAndSettle();
+      expect(find.text('Ukupni saldo'), findsOneWidget);
+      expect(find.text('0,00 €'), findsNWidgets(3));
+      expect(find.byType(TransactionTile), findsNothing);
+
+      repository.summary = const TransactionSummary(
+        incomeInCents: 0,
+        expensesInCents: 1,
+      );
+      repository.publishChange();
+      await tester.pumpAndSettle();
+      expect(find.text('Negativan saldo'), findsOneWidget);
+      expect(find.text('−0,01 €'), findsOneWidget);
     },
   );
 }

@@ -9,9 +9,11 @@ abstract interface class TransactionRepository {
   // Implementations emit after a successful write.
   Stream<void> get changes;
 
-  // Results use newest dates first and include both ends of the date range.
+  // Results use newest dates and highest IDs first and include both ends of the
+  // date range. A non-negative limit caps the number of results.
   Future<List<Transaction>> fetchTransactions({
     TransactionFilter filter = const TransactionFilter(),
+    int? limit,
   });
 
   Future<Transaction?> findTransaction(int id);

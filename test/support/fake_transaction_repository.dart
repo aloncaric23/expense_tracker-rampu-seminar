@@ -54,9 +54,18 @@ class FakeTransactionRepository implements TransactionRepository {
   @override
   Future<List<Transaction>> fetchTransactions({
     TransactionFilter filter = const TransactionFilter(),
+    int? limit,
   }) async {
     historyRequests.add(filter);
-    return transactions;
+    final range = filter.dateRange;
+    final matching = transactions.where(
+      (item) =>
+          (filter.categoryId == null || item.categoryId == filter.categoryId) &&
+          (range == null ||
+              (!item.date.isBefore(range.start) &&
+                  !item.date.isAfter(range.end))),
+    );
+    return (limit == null ? matching : matching.take(limit)).toList();
   }
 
   @override

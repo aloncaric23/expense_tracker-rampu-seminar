@@ -35,12 +35,15 @@ final class LocalTransactionRepository implements TransactionRepository {
   @override
   Future<List<Transaction>> fetchTransactions({
     TransactionFilter filter = const TransactionFilter(),
+    int? limit,
   }) async {
+    if (limit != null) RangeError.checkNotNegative(limit, 'limit');
     final range = filter.dateRange;
     final rows = await _service.fetchTransactions(
       categoryId: filter.categoryId,
       start: range == null ? null : _encodeDate(range.start),
       end: range == null ? null : _encodeDate(range.end),
+      limit: limit,
     );
     return List.unmodifiable(rows.map(_readTransaction));
   }
@@ -76,35 +79,49 @@ final class LocalTransactionRepository implements TransactionRepository {
     required int categoryId,
     String? description,
   }) async {
-    final note = description?.trim();
-    final storedDescription = note == null || note.isEmpty ? null : note;
-    final id = await _service.insertTransaction({
-      'type': type.name,
-      'amount_cents': amountInCents,
-      'date': _encodeDate(date),
-      'category_id': categoryId,
-      'description': storedDescription,
-    });
+    final values = _writeValues(
+      type: type,
+      cents: amountInCents,
+      date: date,
+      categoryId: categoryId,
+      description: description,
+    );
+    final id = await _service.insertTransaction(values);
     final transaction = Transaction(
       id: id,
       type: type,
       amountInCents: amountInCents,
       date: date,
       categoryId: categoryId,
-      description: storedDescription,
+      description: description,
     );
-    if (!_changes.isClosed) _changes.add(null);
+    _publishChange();
     return transaction;
   }
 
   @override
   Future<void> updateTransaction(Transaction transaction) async {
-    throw UnsupportedError('Transaction editing is not implemented.');
+    final updated = await _service.updateTransaction(
+      transaction.id,
+      _writeValues(
+        type: transaction.type,
+        cents: transaction.amountInCents,
+        date: transaction.date,
+        categoryId: transaction.categoryId,
+        description: transaction.description,
+      ),
+    );
+    if (updated == 0) throw Exception('Transaction no longer exists.');
+    _publishChange();
   }
 
   @override
   Future<void> deleteTransaction(int id) async {
-    throw UnsupportedError('Transaction deletion is not implemented.');
+    if (await _service.deleteTransaction(id) > 0) _publishChange();
+  }
+
+  void _publishChange() {
+    if (!_changes.isClosed) _changes.add(null);
   }
 
   Future<void> close() async {
@@ -121,6 +138,23 @@ final class LocalTransactionRepository implements TransactionRepository {
       categoryId: row['category_id'] as int,
       description: row['description'] as String?,
     );
+  }
+
+  static Map<String, Object?> _writeValues({
+    required TransactionType type,
+    required int cents,
+    required DateTime date,
+    required int categoryId,
+    String? description,
+  }) {
+    final note = description?.trim();
+    return {
+      'type': type.name,
+      'amount_cents': cents,
+      'date': _encodeDate(date),
+      'category_id': categoryId,
+      'description': note == null || note.isEmpty ? null : note,
+    };
   }
 
   static String _encodeDate(DateTime date) {

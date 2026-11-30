@@ -25,7 +25,7 @@ class OverviewViewModel extends ChangeNotifier {
 
   Future<OverviewData> _fetchOverview() async {
     final summary = await _repository.fetchSummary();
-    final recent = await _repository.fetchTransactions();
+    final recent = await _repository.fetchTransactions(limit: 5);
     final categories = await _repository.fetchCategories();
     final categoryNames = {
       for (final category in categories) category.id: category.name,
@@ -33,15 +33,13 @@ class OverviewViewModel extends ChangeNotifier {
     return OverviewData(
       summary: summary,
       recent: List.unmodifiable(
-        recent
-            .take(5)
-            .map(
-              (transaction) => OverviewTransaction(
-                transaction: transaction,
-                categoryName:
-                    categoryNames[transaction.categoryId] ?? 'Bez kategorije',
-              ),
-            ),
+        recent.map(
+          (transaction) => OverviewTransaction(
+            transaction: transaction,
+            categoryName:
+                categoryNames[transaction.categoryId] ?? 'Bez kategorije',
+          ),
+        ),
       ),
     );
   }

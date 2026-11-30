@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:expense_tracker/data/models/transaction.dart';
 import 'package:expense_tracker/data/models/transaction_summary.dart';
 import 'package:expense_tracker/data/models/transaction_type.dart';
+import 'package:expense_tracker/data/repositories/demo_transaction_repository.dart';
+import 'package:expense_tracker/ui/core/finance_format.dart';
 import 'package:expense_tracker/ui/overview/overview_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -53,6 +55,8 @@ void main() {
       final viewModel = OverviewViewModel(repository);
       addTearDown(viewModel.dispose);
       final initial = await viewModel.overview;
+      expect(initial.summary.incomeInCents, 0);
+      expect(initial.summary.expensesInCents, 0);
       expect(initial.summary.balanceInCents, 0);
       expect(initial.recent, isEmpty);
 
@@ -79,4 +83,72 @@ void main() {
       expect(overview.recent.single.transaction.id, 1);
     },
   );
+
+  test(
+    'sums exact cents across all transactions after add, edit and delete',
+    () async {
+      final demo = DemoTransactionRepository();
+      addTearDown(demo.close);
+      final viewModel = OverviewViewModel(demo);
+      addTearDown(viewModel.dispose);
+      final initial = (await viewModel.overview).summary;
+      expect(initial.incomeInCents, 270000);
+      expect(initial.expensesInCents, 82890);
+      final latestDate = (await demo.fetchTransactions()).first.date;
+
+      final afterAdd = demo.changes.first;
+      final income = await demo.addTransaction(
+        type: TransactionType.income,
+        amountInCents: 11,
+        date: latestDate,
+        categoryId: testIncomeCategory.id,
+      );
+      await afterAdd;
+      var overview = await viewModel.overview;
+      expect(overview.summary.incomeInCents, 270011);
+      expect(overview.summary.expensesInCents, 82890);
+      expect(overview.summary.balanceInCents, 187121);
+      expect(overview.recent.first.transaction.id, income.id);
+      expect(overview.recent, hasLength(5));
+
+      final afterEdit = demo.changes.first;
+      await demo.updateTransaction(
+        Transaction(
+          id: income.id,
+          type: TransactionType.expense,
+          amountInCents: 23,
+          date: latestDate,
+          categoryId: testExpenseCategory.id,
+        ),
+      );
+      await afterEdit;
+      overview = await viewModel.overview;
+      expect(overview.summary.incomeInCents, 270000);
+      expect(overview.summary.expensesInCents, 82913);
+      expect(overview.summary.balanceInCents, 187087);
+      expect(overview.recent.first.transaction.type, TransactionType.expense);
+
+      final afterDelete = demo.changes.first;
+      await demo.deleteTransaction(income.id);
+      await afterDelete;
+      overview = await viewModel.overview;
+      expect(overview.summary.incomeInCents, 270000);
+      expect(overview.summary.expensesInCents, 82890);
+      expect(overview.summary.balanceInCents, 187110);
+      expect(overview.recent.map((entry) => entry.transaction.id), [
+        6,
+        5,
+        4,
+        3,
+        2,
+      ]);
+    },
+  );
+
+  test('formats euro values with two exact decimal digits', () {
+    expect(formatEuroAmount(0), '0,00 €');
+    expect(formatEuroAmount(1), '0,01 €');
+    expect(formatEuroAmount(-1), '−0,01 €');
+    expect(formatEuroAmount(123456), '1.234,56 €');
+  });
 }
