@@ -51,59 +51,7 @@ expense_tracker/
 └── pubspec.yaml                  Postavke paketa i ovisnosti
 ```
 
-## Instalacija
 
-1. Instaliraj Flutter SDK i dodaj njegov direktorij `bin` u `PATH`. Za ponavljanje provjerenog okruženja koristi Flutter 3.50.1 stable. [Instalacija Fluttera](https://docs.flutter.dev/install)
-2. Pripremi Android SDK u Android Studiju. U terminalu provjeri Android alatni lanac i po potrebi prihvati licence. [Postavljanje Android razvojnog okruženja](https://docs.flutter.dev/platform-integration/android/setup)
-
-   ```sh
-   flutter doctor --android-licenses
-   flutter doctor -v
-   ```
-
-3. Kloniraj repozitorij i iz korijenskog direktorija projekta dohvati ovisnosti.
-
-   ```sh
-   git clone https://github.com/aloncaric23/expense_tracker-rampu-seminar.git expense_tracker
-   cd expense_tracker
-   flutter pub get
-   ```
-
-## Pokretanje na Androidu
-
-Pokreni Android emulator ili priključi uređaj s uključenim USB otklanjanjem pogrešaka. Prva naredba prikazuje uređaje dostupne Flutteru. U drugoj zamijeni `DEVICE_ID` identifikatorom Android uređaja ili emulatora. [Referenca Flutter naredbi](https://docs.flutter.dev/reference/flutter-cli)
-
-```sh
-flutter devices
-flutter run -d DEVICE_ID
-```
-
-## Testiranje
-
-Iz korijenskog direktorija pokreni statičku analizu i testove. [Pregled Flutter testiranja](https://docs.flutter.dev/testing/overview) · [Testiranje MVVM slojeva](https://docs.flutter.dev/app-architecture/case-study/testing)
-
-```sh
-flutter analyze
-flutter test
-```
-
-Jedinični testovi provjeravaju modele, pretvorbu eura u cente, pravila validacije i ponašanje ViewModela. Widget testovi pokrivaju pregled, unos transakcije i oporavak obrasca nakon simuliranih pogrešaka. Koriste sintetičke podatke i repozitorije u memoriji. Integracijska provjera trajnosti podataka kroz stvarni Android SQLite dodatak nije potvrđena.
-
-## Generiranje APK datoteke
-
-Za razvojnu izgradnju iz korijenskog direktorija pokreni sljedeću naredbu.
-
-```sh
-flutter build apk --debug
-```
-
-Izlazna datoteka je `build/app/outputs/flutter-apk/app-debug.apk`. Za izgradnju u release načinu koristi sljedeću naredbu.
-
-```sh
-flutter build apk --release
-```
-
-Očekivana izlazna datoteka je `build/app/outputs/flutter-apk/app-release.apk`. Izrada debug APK-a je potvrđena. Release izgradnja nije potvrđena. Trenutačna [Gradle konfiguracija](android/app/build.gradle.kts) za release koristi razvojni ključ. Za distribuciju postavi odgovarajuće potpisivanje. [Flutter vodič za Android APK i potpisivanje](https://docs.flutter.dev/deployment/android)
 
 ## Primjena AI alata
 
