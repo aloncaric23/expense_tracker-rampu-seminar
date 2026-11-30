@@ -123,6 +123,7 @@ final class DemoTransactionRepository implements TransactionRepository {
     required int amountInCents,
     required DateTime date,
     required int categoryId,
+    String? description,
   }) async {
     if (!_categories.any(
       (category) => category.id == categoryId && category.type == type,
@@ -139,6 +140,7 @@ final class DemoTransactionRepository implements TransactionRepository {
       amountInCents: amountInCents,
       date: date,
       categoryId: categoryId,
+      description: description,
     );
     _nextId++;
     _transactions.add(transaction);

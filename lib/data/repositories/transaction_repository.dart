@@ -26,6 +26,7 @@ abstract interface class TransactionRepository {
     required int amountInCents,
     required DateTime date,
     required int categoryId,
+    String? description,
   });
 
   Future<void> updateTransaction(Transaction transaction);

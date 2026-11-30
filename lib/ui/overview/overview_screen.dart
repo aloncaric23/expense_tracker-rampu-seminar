@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'overview_view_model.dart';
-import 'widgets/add_transaction_dialog.dart';
 import 'widgets/balance_card.dart';
 import 'widgets/recent_transactions.dart';
 
@@ -9,21 +8,16 @@ class OverviewScreen extends StatelessWidget {
   const OverviewScreen({
     required this.title,
     required this.viewModel,
+    required this.onAddTransaction,
     super.key,
   });
 
   final String title;
   final OverviewViewModel viewModel;
+  final Future<bool?> Function(BuildContext context) onAddTransaction;
 
-  Future<void> _openAddDialog(BuildContext context, OverviewData data) async {
-    final saved = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => AddTransactionDialog(
-        viewModel: viewModel,
-        categories: data.categories,
-      ),
-    );
+  Future<void> _addTransaction(BuildContext context) async {
+    final saved = await onAddTransaction(context);
     if (saved == true && context.mounted) {
       ScaffoldMessenger.of(
         context,
@@ -72,13 +66,11 @@ class OverviewScreen extends StatelessWidget {
                 ),
               },
             ),
-            floatingActionButton: data == null || data.categories.isEmpty
-                ? null
-                : FloatingActionButton.extended(
-                    onPressed: () => _openAddDialog(context, data),
-                    icon: const Icon(Icons.add),
-                    label: const Text('Dodaj transakciju'),
-                  ),
+            floatingActionButton: FloatingActionButton.extended(
+              onPressed: () => _addTransaction(context),
+              icon: const Icon(Icons.add),
+              label: const Text('Dodaj transakciju'),
+            ),
           );
         },
       ),

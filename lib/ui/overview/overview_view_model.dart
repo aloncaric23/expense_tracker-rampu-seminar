@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show ChangeNotifier;
 
-import '../../data/models/category.dart';
 import '../../data/models/transaction.dart';
 import '../../data/models/transaction_summary.dart';
 import '../../data/repositories/transaction_repository.dart';
@@ -33,7 +32,6 @@ class OverviewViewModel extends ChangeNotifier {
     };
     return OverviewData(
       summary: summary,
-      categories: List.unmodifiable(categories),
       recent: List.unmodifiable(
         recent
             .take(5)
@@ -48,35 +46,6 @@ class OverviewViewModel extends ChangeNotifier {
     );
   }
 
-  bool isValidAmount(String input) => _parseAmount(input) != null;
-
-  Future<void> addTransaction({
-    required Category category,
-    required String amount,
-  }) async {
-    final amountInCents = _parseAmount(amount);
-    if (amountInCents == null) {
-      throw ArgumentError.value(amount, 'amount', 'Invalid euro amount');
-    }
-    await _repository.addTransaction(
-      type: category.type,
-      amountInCents: amountInCents,
-      date: DateTime.now(),
-      categoryId: category.id,
-    );
-  }
-
-  int? _parseAmount(String input) {
-    final match = RegExp(r'^([0-9]{1,9})(?:[,.]([0-9]{1,2}))?$')
-        .firstMatch(input.trim());
-    if (match == null) return null;
-
-    final euros = int.parse(match.group(1)!);
-    final cents = int.parse((match.group(2) ?? '').padRight(2, '0'));
-    final total = euros * 100 + cents;
-    return total > 0 ? total : null;
-  }
-
   @override
   void dispose() {
     unawaited(_changes.cancel());
@@ -85,14 +54,9 @@ class OverviewViewModel extends ChangeNotifier {
 }
 
 final class OverviewData {
-  const OverviewData({
-    required this.summary,
-    required this.categories,
-    required this.recent,
-  });
+  const OverviewData({required this.summary, required this.recent});
 
   final TransactionSummary summary;
-  final List<Category> categories;
   final List<OverviewTransaction> recent;
 }
 
