@@ -70,7 +70,22 @@ Kronološki zapis korisničkih upita za ExpenseTracker. Tekst upita prikazan je 
 
 **01 · Provjera Flutter razvojnog okruženja**
 
-Analiziraj moje trenutno Flutter razvojno okruženje i postojeći projekt. Provjeri koje Flutter i Dart verzije koristim, koje su AI razvojne vještine dostupne, jesu li aktivna projektna pravila i je li Dart & Flutter MCP Server povezan. Koristi dostupne alate za provjeru, nemoj pretpostavljati da su konfigurirani. Ne mijenjaj nijednu projektnu datoteku. Prikaži rezultate provjere, dostupne MCP alate, pronađene Agent Skills i eventualne probleme. Jasno razdvoji ono što si stvarno provjerio od onoga što nije dostupno.
+```text
+Analiziraj moje trenutno Flutter
+razvojno okruženje i postojeći projekt.
+Provjeri koje Flutter i Dart verzije
+koristim, koje su AI razvojne vještine
+dostupne, jesu li aktivna projektna
+pravila i je li Dart & Flutter MCP
+Server povezan. Koristi dostupne alate
+za provjeru, nemoj pretpostavljati da su
+konfigurirani. Ne mijenjaj nijednu
+projektnu datoteku. Prikaži rezultate
+provjere, dostupne MCP alate, pronađene
+Agent Skills i eventualne probleme.
+Jasno razdvoji ono što si stvarno
+provjerio od onoga što nije dostupno.
+```
 
 **02 · Zahtjevi i MVP**
 
